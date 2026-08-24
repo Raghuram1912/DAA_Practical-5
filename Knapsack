@@ -1,0 +1,85 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+using namespace std;
+
+// Function to solve the 0/1 Knapsack problem using Tabulation
+void solveKnapsack(int capacity, const vector<int>& weights, const vector<int>& values, int n) {
+    // Create a 2D DP table initialized to 0
+    // Rows: items (0 to n), Columns: capacities (0 to capacity)
+    vector<vector<int>> dp(n + 1, vector<int>(capacity + 1, 0));
+
+    // Build the DP table bottom-up
+    for (int i = 1; i <= n; i++) {
+        for (int w = 1; w <= capacity; w++) {
+            // If the current item's weight fits in the current capacity
+            if (weights[i - 1] <= w) {
+                // Max of: including the item vs excluding the item
+                dp[i][w] = max(values[i - 1] + dp[i - 1][w - weights[i - 1]], dp[i - 1][w]);
+            } else {
+                // Exclude the item
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+
+    // The bottom-right cell contains the maximum profit
+    int maxProfit = dp[n][capacity];
+    cout << "\nMaximum Value/Profit in Knapsack: " << maxProfit << endl;
+
+    // Backtracking to find which items were included
+    cout << "Items included (1-indexed): ";
+    int resCapacity = capacity;
+    for (int i = n; i > 0 && maxProfit > 0; i--) {
+        // If the value came from the top cell, the item was not included
+        if (dp[i][resCapacity] == dp[i - 1][resCapacity]) {
+            continue;
+        } else {
+            // Item was included
+            cout << i << " ";
+            
+            // Deduct item values to backtrack further
+            maxProfit -= values[i - 1];
+            resCapacity -= weights[i - 1];
+        }
+    }
+    cout << endl;
+}
+
+int main() {
+    int n, capacity;
+
+    cout << "Enter the number of items: ";
+    if (!(cin >> n) || n <= 0) {
+        cout << "Invalid number of items." << endl;
+        return 1;
+    }
+
+    vector<int> values(n);
+    vector<int> weights(n);
+
+    cout << "Enter the values of the items:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << " value: ";
+        cin >> values[i];
+    }
+
+    cout << "Enter the weights of the items:\n";
+    for (int i = 0; i < n; i++) {
+        cout << "Item " << i + 1 << " weight: ";
+        cin >> weights[i];
+    }
+
+    cout << "Enter the maximum capacity of the knapsack: ";
+    cin >> capacity;
+
+    if (capacity < 0) {
+        cout << "Capacity cannot be negative." << endl;
+        return 1;
+    }
+
+    solveKnapsack(capacity, weights, values, n);
+
+    return 0;
+}
